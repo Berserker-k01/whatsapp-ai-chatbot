@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/* Wasell design tokens */
+:root {
+  --background: #f6f7f9;
+  --surface: #ffffff;
+  --foreground: #14181f;
+  --muted: #5f6673;
+  --border: #e6e8ec;
+  --brand: #0e9f6e;
+  --brand-strong: #057a55;
+  --brand-soft: #e7f6ef;
+  --chat-bg: #efeae2;
+  --chat-out: #d9fdd3;
+  /* data-viz */
+  --series-1: #257de0;
+  --good: #0a8a3c;
+  --critical: #d12f2f;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-chat-bg: var(--chat-bg);
+  --color-chat-out: var(--chat-out);
+  --color-series-1: var(--series-1);
+  --color-good: var(--good);
+  --color-critical: var(--critical);
+  --font-sans: var(--font-inter);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Printing an invoice: only the document inside the open dialog is printed. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+  .print-area {
+    position: absolute;
+    inset: 0;
+    border: 0 !important;
+  }
+}
+
+/* ---------- Landing page ---------- */
+html {
+  scroll-behavior: smooth;
+}
+
+.lp-root {
+  --lp-paper: #f7f3ec;
+  --lp-paper-2: #efe8dc;
+  --lp-ink: #1c1b18;
+  --lp-muted: #635e55;
+  --lp-line: #e2d9ca;
+  --lp-green: #0f4a37;
+  --lp-green-2: #0b3a2b;
+  --lp-accent: #e3a33a;
+}
+
+.lp-serif {
+  font-family: var(--font-serif), Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.lp-in {
+  animation: lp-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.lp-reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 0.6s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.lp-reveal[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+
+.lp-pop {
+  animation: lp-pop 0.3s ease-out both;
+  transform-origin: bottom;
+}
+
+.lp-dot {
+  animation: lp-bounce 1s ease-in-out infinite;
+}
+
+@keyframes lp-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes lp-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+@keyframes lp-bounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .lp-in,
+  .lp-pop,
+  .lp-dot {
+    animation: none;
+  }
+  .lp-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ---------- Sign-in / sign-up ---------- */
+@keyframes auth-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes auth-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+.auth-in {
+  animation: auth-in 0.5s ease-out both;
+}
+.auth-pop {
+  animation: auth-pop 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.25s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-in,
+  .auth-pop {
+    animation: none;
+  }
+}

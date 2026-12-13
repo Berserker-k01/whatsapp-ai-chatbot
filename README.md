@@ -1,150 +1,64 @@
-# WhatsApp AI Bot Backend
+# Wasell
 
-Production-ready FastAPI backend for an AI-powered WhatsApp chatbot.
+Billing, inventory and an AI assistant for businesses, on WhatsApp.
 
-**Phase 1:** Core application skeleton.
+| Folder | What it is |
+|---|---|
+| [backend/](backend/) | FastAPI API: WhatsApp Cloud API webhook, Gemini AI, PostgreSQL/SQLite, admin auth. See [backend/README.md](backend/README.md). |
+| [frontend/](frontend/) | Next.js admin dashboard. UI in English, French, Spanish and Russian; amounts in any of the 162 ISO 4217 currencies. |
+| [deploy/](deploy/) | Production on a VPS with Docker: one install script, HTTPS, PostgreSQL, QR gateway, backups. See [deploy/README.md](deploy/README.md). |
 
-**Phase 2:** Database layer + conversation memory system.
-
-**Phase 3:** WhatsApp Cloud API integration (webhook, message parsing, sender).
-
-**Phase 4 (current):** AI integration via Google's Gemini API (free tier, no
-credit card required). Every incoming WhatsApp message now automatically
-gets a reply generated from the stored conversation history and sent back
-to the user -- the full loop is closed.
-
-No frontend, no deployment config, and no user-facing authentication system
-yet.
-
----
-
-## Tech Stack
-
-- Python 3.12+, FastAPI, Uvicorn
-- SQLAlchemy 2.0 (async) + Alembic
-- httpx + tenacity (WhatsApp Cloud API)
-- **google-genai** (Gemini API -- Phase 4)
-
----
-
-## New in Phase 4
-
-```
-app/ai/
-├── llm_client.py       # Gemini API wrapper (google-genai SDK)
-├── orchestrator.py     # Loads history -> generates reply -> saves it
-├── constants.py         # Default system prompt
-└── exceptions.py        # AIGenerationError
-```
-
-**The one necessary change to an existing file:** `app/whatsapp/event_handler.py`
-now calls `AIOrchestrator.generate_and_save_reply()` after storing each
-incoming message, then sends the result via `WhatsAppSender.send_text()`.
-This was the intended plug-in point designed back in Phase 3.
-
-AI failures (bad API key, exhausted free-tier quota, network issues) are
-caught and logged -- they never crash webhook processing, and the
-incoming message is always saved regardless of whether the AI reply
-succeeds.
-
-### Gemini Setup
-
-1. Get a free API key (no credit card) at [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
-2. Add to `.env`:
-   ```
-   GEMINI_API_KEY=your-key-here
-   GEMINI_MODEL=gemini-2.0-flash
-   AI_AUTO_REPLY_ENABLED=True
-   ```
-3. To pause auto-replies without touching code: set `AI_AUTO_REPLY_ENABLED=False`
-
----
-
-## Installation
+## Run locally
 
 ```bash
-python3.12 -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
+# 1. Backend (http://localhost:8000, API docs at /docs)
+cd backend
+python -m venv venv
+venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env
+cp .env.example .env              # then fill in GEMINI_API_KEY and the WHATSAPP_* values
 alembic upgrade head
+uvicorn app.main:app --reload --port 8000
+
+# 2. Dashboard (http://localhost:3000)
+cd frontend
+npm install
+cp .env.example .env.local        # NEXT_PUBLIC_API_URL, defaults to http://localhost:8000
+npm run dev
 ```
 
-Fill in `.env`: `DATABASE_URL` (defaults fine for SQLite), `WHATSAPP_*` (see
-Phase 3 setup below), and `GEMINI_API_KEY`.
+At first start the backend creates the platform **super admin** from `SUPERADMIN_EMAIL` / `SUPERADMIN_PASSWORD` in `backend/.env`. Businesses sign up at `/register`, or the super admin creates them.
 
----
+## Multi-tenant model
 
-## WhatsApp Cloud API Setup (Phase 3)
+| Role | Sees | Can |
+|---|---|---|
+| Super admin | Every business and account (`/admin`) | Create, open, suspend businesses; add or remove credits; disable accounts |
+| Owner | Their business | Everything in the business: team, settings, WhatsApp connection |
+| Admin | Their business | Same as owner, except changing the owner |
+| Agent | Their business | Inbox, dashboard, assistant; settings are read-only |
 
-1. Create a Meta App at [developers.facebook.com](https://developers.facebook.com), add the WhatsApp product.
-2. From **WhatsApp > API Setup**: copy **Phone Number ID** and generate an **Access Token**.
-3. From **App Settings > Basic**: copy **App Secret**.
-4. Fill `.env`: `WHATSAPP_VERIFY_TOKEN` (any string you choose), `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_BUSINESS_ACCOUNT_ID`, `WHATSAPP_APP_SECRET`.
-5. Run the server, expose it with `ngrok http 8000` for local testing.
-6. In Meta's webhook config: Callback URL = `https://<ngrok-url>/webhook`, Verify Token = your `WHATSAPP_VERIFY_TOKEN`, subscribe to `messages`.
-
-**Known limitation (resolved):** Meta's post-2025 App Dashboard UI does not
-always automatically link your App to your WhatsApp Business Account (WABA)
-for webhook delivery. Configuring the Callback URL and toggling
-"Subscribed" in the dashboard is not enough on its own -- the dashboard's
-own "Test" button will still succeed (it POSTs directly to your URL), but
-real incoming messages silently never arrive, because the WABA was never
-actually linked to your App for event delivery.
-
-**Fix:** run `python scripts/subscribe_webhook.py` -- this calls
-`POST /{WABA_ID}/subscribed_apps`, which explicitly subscribes your App to
-receive webhook events for that WABA. This is safe to re-run any time real
-messages stop arriving after previously working.
-
----
-
-## Running the Server
-
-```bash
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-- API docs: `http://localhost:8000/docs`
-- Webhook: `GET/POST /webhook`
-- REST API: `/api/v1/...` (Users, Conversations, Messages)
-
----
-
-## Phase 5 additions (Admin Dashboard backend support)
-
-New, additive endpoints supporting the separate admin dashboard frontend
-(`whatsapp-admin-dashboard/`):
-
-| Method | Path                              | Description                          |
-|--------|-----------------------------------|----------------------------------------|
-| POST   | `/api/v1/auth/login`              | Admin login (hardcoded credentials, JWT) |
-| GET    | `/api/v1/auth/me`                 | Verify current token                  |
-| GET    | `/api/v1/users` (updated)         | Paginated user list (was single-lookup only) |
-| GET    | `/api/v1/conversations` (updated) | Paginated list across all users, with joined user info |
-| GET    | `/api/v1/settings`                | Read dashboard-editable AI settings   |
-| PUT    | `/api/v1/settings/{key}`          | Update a setting (takes effect on next reply, no restart) |
-| GET    | `/api/v1/analytics/overview`      | Real counts: users, conversations, messages, AI replies |
-| GET    | `/api/v1/analytics/messages-timeseries` | Real per-day message counts     |
-| GET    | `/api/v1/analytics/most-active-users`   | Real ranking by message count    |
-
-New `.env` variables: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `JWT_SECRET_KEY`,
-`JWT_EXPIRY_MINUTES`. **Change `ADMIN_PASSWORD` and `JWT_SECRET_KEY` from
-their defaults before any real use.**
-
-Editable settings (`gemini_model`, `gemini_temperature`, `gemini_max_tokens`,
-`ai_max_history_messages`, `ai_auto_reply_enabled`, `system_prompt`) are
-stored in a new `app_settings` table and now genuinely control AI behavior
-in real time — `AIOrchestrator` reads them on every request, falling back
-to `.env` defaults when unset.
+- Each business has its own customers, conversations, AI settings, WhatsApp number, currency, language and credits.
+- An incoming WhatsApp message goes to the business whose **Phone Number ID** matches. The number in `.env` is the **shared Wasell number**: businesses without a number of their own are reached there through their code (`wa.me` link / QR code). See [backend/README.md](backend/README.md#phase-8-shared-wasell-number-and-one-click-whatsapp-connection).
+- Each AI reply on WhatsApp and each dashboard assistant answer costs `AI_REPLY_CREDIT_COST` credits. With no credits left, messages are still stored but the bot stops replying. A failed reply is refunded. Meta's duplicate deliveries are ignored.
 
 ## Roadmap
 
-- ~~Phase 1: Backend foundation~~
-- ~~Phase 2: Database + conversation memory system~~
-- ~~Phase 3: WhatsApp Cloud API integration~~
-- ~~Phase 4: AI model integration (Gemini)~~
-- ~~Phase 5: Admin dashboard (backend additions + separate frontend project)~~
-- Phase 6: Testing, security hardening, performance optimization, deployment
+- [x] WhatsApp Cloud API + Gemini auto-replies, conversation memory
+- [x] Dashboard foundation: layout, AI assistant, WhatsApp activity, inbox, AI settings, 4 languages, 162 currencies
+- [x] Multi-tenant SaaS: businesses, accounts and roles, super admin, team, credits ledger, sign-up, per-business WhatsApp
+- [x] Commerce: parties, contacts (CSV import, tags), items with stock, categories, configurable taxes, sale invoices, purchase bills, payments
+- [x] Marketing: WhatsApp templates (submit/sync with Meta), broadcast campaigns (scheduled, tagged audiences), campaign and sales reports
+- [x] AI: rolling conversation summary, PDF/DOCX/XLSX/CSV/TXT upload + RAG, multiple AI agents, handoff to human agents in a shared inbox
+- [x] WhatsApp onboarding: shared Wasell number with a code, link and QR code per business; one-click connection of a business's own number (Meta Embedded Signup)
+- [ ] Online payment for credits
+- [ ] Automated tests in the repo, deployment
 
+## Deploy on a VPS
 
+```bash
+git clone <your repository URL> wasell && cd wasell/deploy
+sudo bash install.sh
+```
+
+Everything runs in Docker behind HTTPS on your domain. Details in [deploy/README.md](deploy/README.md).
