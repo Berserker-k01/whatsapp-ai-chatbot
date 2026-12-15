@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CreditsDialog, creditsMessage } from "@/components/admin-dialogs";
+import { AdminSubscriptionCard } from "@/components/admin-subscription";
 import { CreditLedger } from "@/components/credit-ledger";
 import { PageHeader } from "@/components/page-header";
 import { usePreferences } from "@/components/providers";
@@ -79,11 +80,13 @@ export default function AdminBusinessDetailPage() {
       {notice && <Notice tone="success">{notice}</Notice>}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile icon={Coins} label={t.admin.credits} value={number(b.credits_balance)} />
+        <StatTile icon={Coins} label={t.admin.credits} value={number(b.total_credits)} />
         <StatTile icon={Users} label={t.admin.contacts} value={number(data.overview.total_users)} />
         <StatTile icon={MessagesSquare} label={t.admin.messages} value={number(data.overview.total_messages)} />
         <StatTile icon={Bot} label={t.admin.aiReplies} value={number(data.overview.ai_replies_sent)} />
       </div>
+
+      <AdminSubscriptionCard businessId={b.id} businessName={b.name} onChanged={load} />
 
       <Card title={t.saas.team}>
         <Table head={[t.saas.name, t.saas.email, t.saas.role, t.saas.status, t.admin.lastLogin]}>

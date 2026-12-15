@@ -21,6 +21,8 @@ from app.routes.api_v1 import api_v1_router
 from app.routes.root_routes import router as root_router
 from app.services.bootstrap import ensure_super_admin
 from app.services.marketing_service import CampaignRunner
+from app.services.subscription_service import SubscriptionRunner
+from app.payments.webhook import router as tchin_webhook_router
 from app.whatsapp.evolution_webhook import router as evolution_webhook_router
 from app.whatsapp.webhook import router as whatsapp_webhook_router
 
@@ -43,7 +45,9 @@ async def lifespan(app: FastAPI):
     logger.info("Starting up %s (env=%s, version=%s)", settings.app_name, settings.app_env, settings.app_version)
     await ensure_super_admin()
     CampaignRunner.start()
+    SubscriptionRunner.start()
     yield
+    await SubscriptionRunner.stop()
     await CampaignRunner.stop()
     logger.info("Shutting down %s", settings.app_name)
 
@@ -87,6 +91,7 @@ def create_app() -> FastAPI:
     app.include_router(whatsapp_webhook_router)
     # Numbers linked by QR code (Evolution API) post their events here.
     app.include_router(evolution_webhook_router)
+    app.include_router(tchin_webhook_router)
     # All API resources are versioned under /api/v1.
     app.include_router(api_v1_router, prefix=settings.api_v1_prefix)
 

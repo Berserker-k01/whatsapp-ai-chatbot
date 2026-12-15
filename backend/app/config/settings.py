@@ -104,6 +104,22 @@ class Settings(BaseSettings):
     fx_rates_url: str = "https://open.er-api.com/v6/latest/USD"
     fx_cache_hours: int = 12
 
+    # ---- Credit purchases (Tchin: Mobile Money and crypto, West Africa, amounts in F CFA) ----
+    # Keys of the Tchin application (tchin.tech/api). Leave empty to hide online purchase.
+    tchin_public_key: str = ""
+    tchin_private_key: str = ""
+    # "test" (no real money) or "live". Credits are only granted for payments made in this mode.
+    tchin_env: str = "test"
+    tchin_api_url: str = "https://tchin.tech/api/v1"
+    # Credit packs on sale, "credits:price_in_XOF" separated by commas.
+    credit_packs: str = ""
+    # Who pays Tchin's fee: "customer", "business" (Wasell) or "" for the Tchin app's own setting.
+    tchin_fees_payer: str = ""
+    # Public HTTPS addresses, used for Tchin's webhook (API) and the return page (dashboard).
+    # Tchin refuses localhost: leave PUBLIC_API_URL empty in development, payments are then checked on return.
+    public_api_url: str = ""
+    public_app_url: str = ""
+
     # ---- Dashboard auth ----
     # The platform super admin is created at startup from these values if no super admin exists yet.
     superadmin_email: str = "superadmin@wasell.local"

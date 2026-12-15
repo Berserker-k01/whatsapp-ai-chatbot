@@ -325,7 +325,7 @@ function LaunchDialog({ campaign, onClose, onLaunched }: { campaign: Campaign; o
           <Field label={t.camp.scheduleFor}>{(id) => <Input id={id} type="datetime-local" value={at} onChange={(e) => setAt(e.target.value)} required />}</Field>
         )}
         <Notice tone="info">{format(t.camp.confirmLaunch, { count: number(count) })}</Notice>
-        {business && business.credits_balance < count && <Notice tone="warning">{format(t.billing.lowCredits, { count: number(business.credits_balance) })}</Notice>}
+        {business && business.total_credits < count && <Notice tone="warning">{format(t.billing.lowCredits, { count: number(business.total_credits) })}</Notice>}
         {error && <Notice tone="error">{error}</Notice>}
         <DialogButtons onClose={onClose} busy={busy} label={t.camp.launch} />
       </form>

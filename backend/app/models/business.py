@@ -7,10 +7,10 @@ currency/language, credit balance and team of accounts.
 """
 
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import List, Optional
 
-from sqlalchemy import DateTime, Integer, String, Text, func
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.constants import BusinessStatus
@@ -29,7 +29,14 @@ class Business(Base):
     timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="UTC")
     status: Mapped[str] = mapped_column(String(20), nullable=False, default=BusinessStatus.ACTIVE.value)
     plan: Mapped[str] = mapped_column(String(30), nullable=False, default="free")
+    # Credits that never expire: welcome credits, packs bought, credits offered by the admin.
     credits_balance: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # Subscription: the plan's credits for the current period (used first, gone when it ends).
+    plan_id: Mapped[Optional[uuid.UUID]] = mapped_column(GUID(), ForeignKey("plans.id", ondelete="SET NULL"), nullable=True)
+    plan_credits: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    subscription_started_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    # None: never subscribed (welcome credits still usable). In the past: expired, the AI is paused.
+    subscription_ends_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
     # WhatsApp Cloud API connection. phone_number_id routes incoming webhooks to this business.
     whatsapp_phone_number_id: Mapped[Optional[str]] = mapped_column(String(64), unique=True, index=True, nullable=True)
@@ -61,6 +68,26 @@ class Business(Base):
     @property
     def is_active(self) -> bool:
         return self.status == BusinessStatus.ACTIVE.value
+
+    @property
+    def subscription_status(self) -> str:
+        """none (never subscribed), active, or expired (the AI is paused until renewal)."""
+        ends_at = self.subscription_ends_at
+        if ends_at is None:
+            return "none"
+        if ends_at.tzinfo is None:
+            ends_at = ends_at.replace(tzinfo=timezone.utc)
+        return "active" if ends_at > datetime.now(timezone.utc) else "expired"
+
+    @property
+    def total_credits(self) -> int:
+        """Credits usable now: the plan's (only while the period runs) plus the extra credits."""
+        return (self.plan_credits if self.subscription_status == "active" else 0) + self.credits_balance
+
+    @property
+    def ai_paused(self) -> bool:
+        status = self.subscription_status
+        return status == "expired" or (status == "none" and self.credits_balance <= 0)
 
     @property
     def whatsapp_mode(self) -> str:

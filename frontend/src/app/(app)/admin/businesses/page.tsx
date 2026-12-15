@@ -95,7 +95,7 @@ export default function AdminBusinessesPage() {
               <td className={td}>
                 <Badge tone={b.status === "active" ? "good" : "critical"}>{b.status === "active" ? t.saas.active : t.saas.suspended}</Badge>
               </td>
-              <td className={`${td} tabular-nums`}>{number(b.credits_balance)}</td>
+              <td className={`${td} tabular-nums`}>{number(b.total_credits)}</td>
               <td className={`${td} tabular-nums`}>{number(b.contacts)}</td>
               <td className={`${td} tabular-nums`}>{number(b.messages)}</td>
               <td className={`${td} tabular-nums`}>{number(b.team_size)}</td>

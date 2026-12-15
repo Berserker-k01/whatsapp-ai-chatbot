@@ -3,6 +3,7 @@
 import { RouteGuard } from "@/components/route-guard";
 import { SessionProvider } from "@/components/session";
 import { Sidebar } from "@/components/sidebar";
+import { SubscriptionBanner } from "@/components/subscription-banner";
 import { Topbar } from "@/components/topbar";
 import { ViewBanner } from "@/components/view-banner";
 
@@ -16,7 +17,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <ViewBanner />
           <Topbar />
           <main className="flex-1 overflow-y-auto p-4 md:p-6">
-            <RouteGuard>{children}</RouteGuard>
+            <RouteGuard>
+              <SubscriptionBanner />
+              {children}
+            </RouteGuard>
           </main>
         </div>
       </div>

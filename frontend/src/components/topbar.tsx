@@ -33,7 +33,7 @@ export function Topbar() {
     router.replace("/login");
   };
 
-  const lowCredits = business && business.credits_balance <= 10;
+  const lowCredits = business && (business.ai_paused || business.total_credits <= 10);
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 md:px-6">
@@ -50,7 +50,7 @@ export function Topbar() {
               <Coins className={`size-4 ${lowCredits ? "text-critical" : "text-brand"}`} aria-hidden />
               <div className="leading-tight">
                 <p className="text-[10px] text-muted">{t.common.availableCredits}</p>
-                <p className={`text-sm font-semibold tabular-nums ${lowCredits ? "text-critical" : ""}`}>{number(business.credits_balance)}</p>
+                <p className={`text-sm font-semibold tabular-nums ${lowCredits ? "text-critical" : ""}`}>{number(business.total_credits)}</p>
               </div>
             </Link>
             <Link href="/billing" className="hidden h-9 items-center rounded-lg bg-brand px-3 text-sm font-medium text-white hover:bg-brand-strong lg:flex">

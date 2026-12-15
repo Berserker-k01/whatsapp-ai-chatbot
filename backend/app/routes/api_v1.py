@@ -10,8 +10,10 @@ This is what gives us clean API versioning (/api/v1/...).
 from fastapi import APIRouter
 
 from app.auth.routes import router as auth_router
+from app.routes.admin_billing_routes import router as admin_billing_router
 from app.routes.admin_routes import router as admin_router
 from app.routes.ai_routes import router as ai_router
+from app.routes.billing_routes import router as billing_router
 from app.routes.business_routes import router as business_router
 from app.routes.commerce_routes import router as commerce_router
 from app.routes.analytics_routes import router as analytics_router
@@ -29,7 +31,9 @@ api_v1_router = APIRouter()
 api_v1_router.include_router(health_router)
 api_v1_router.include_router(auth_router)
 api_v1_router.include_router(admin_router)
+api_v1_router.include_router(admin_billing_router)
 api_v1_router.include_router(business_router)
+api_v1_router.include_router(billing_router)
 api_v1_router.include_router(user_router)
 api_v1_router.include_router(conversation_router)
 api_v1_router.include_router(message_router)

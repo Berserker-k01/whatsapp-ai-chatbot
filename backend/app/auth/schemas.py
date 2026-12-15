@@ -62,7 +62,15 @@ class BusinessRead(BaseModel):
     timezone: str
     status: str
     plan: str
+    # Extra credits (never expire); plan_credits: the subscription's credits for the current period.
     credits_balance: int
+    plan_id: Optional[uuid.UUID] = None
+    plan_credits: int = 0
+    total_credits: int = 0
+    subscription_status: str = "none"
+    subscription_started_at: Optional[datetime] = None
+    subscription_ends_at: Optional[datetime] = None
+    ai_paused: bool = False
     whatsapp_phone_number_id: Optional[str] = None
     whatsapp_business_account_id: Optional[str] = None
     whatsapp_display_number: Optional[str] = None

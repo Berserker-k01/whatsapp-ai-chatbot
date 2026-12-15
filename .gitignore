@@ -20,3 +20,8 @@ __pycache__/
 *.log
 # Deployment
 deploy/backups/
+
+# Local databases (customer data, never commit)
+*.db
+*.db-journal
+*.sqlite3

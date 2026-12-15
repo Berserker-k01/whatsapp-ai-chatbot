@@ -50,3 +50,6 @@ class CreditReason(str, enum.Enum):
     AI_REPLY = "ai_reply"
     ASSISTANT_QUERY = "assistant_query"
     CAMPAIGN_MESSAGE = "campaign_message"
+    PURCHASE = "purchase"
+    SUBSCRIPTION = "subscription"
+    PLAN_EXPIRED = "plan_expired"

@@ -69,6 +69,31 @@ sudo bash install.sh --domain wasell.example.com --email you@example.com --gemin
 - webhook URL: `https://DOMAIN/api/webhook`;
 - verify token: `WHATSAPP_VERIFY_TOKEN` from `.env`.
 
+## Subscriptions and credits
+
+- **Plans.** You create them as super admin, under **Subscriptions** (`/admin/plans`). Each plan has a price in F CFA, a number of credits and a period, usually 30 days. A price of 0 means the plan is not sold online and you assign it yourself.
+- **Period credits.** A subscription gives the plan's credits for one period. Credits left at the end of the period expire. Nothing is debited automatically: the business renews by paying again, and a renewal during the period is added after the current end.
+- **Extra credits.** During an active subscription, a business can buy extra credit packs. These credits never expire. Plan credits are used first.
+- **When a period ends.** If the business does not renew, its AI assistant pauses: no AI replies on WhatsApp, no assistant, no campaigns. Its dashboard stays available.
+- **New businesses.** They start with 100 welcome credits and no subscription.
+- **From a business's page, you can:**
+  - assign a plan without online payment (cash, gift, trial);
+  - extend the period;
+  - end the subscription.
+
+## Selling credits (Tchin)
+
+Businesses pay for subscriptions and extra credit packs on the **Credits** page. They pay by Mobile Money (Togo, Benin, Burkina Faso, Côte d'Ivoire, Senegal) or crypto, in F CFA, in Tchin's payment window, without leaving the page.
+
+1. In `.env`, set:
+   - `TCHIN_PUBLIC_KEY` and `TCHIN_PRIVATE_KEY`;
+   - your packs in `CREDIT_PACKS` (`credits:price`, for example `500:2500`).
+
+   Then run `docker compose up -d`.
+2. Try it with `TCHIN_ENV=test` (no real money), then switch to `TCHIN_ENV=live`.
+
+Credits are added only when Tchin confirms the payment, and only once per payment. Confirmation comes either from a signed webhook (sent automatically to `https://DOMAIN/api/webhook/tchin`) or from a status check with Tchin. Payments made in test mode never add credits on a live platform.
+
 ## Backups and restore
 
 Every night at 03:30, `backup.sh` dumps both databases to `deploy/backups/`. It keeps them `BACKUP_KEEP_DAYS` days, 14 by default. Copy that folder to another machine from time to time: a backup kept on the server itself does not protect you if you lose the server.

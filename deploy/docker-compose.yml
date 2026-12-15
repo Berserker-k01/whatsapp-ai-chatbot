@@ -51,6 +51,8 @@ services:
       EVOLUTION_API_URL: http://evolution:8080
       EVOLUTION_API_KEY: ${EVOLUTION_API_KEY:?Set EVOLUTION_API_KEY in .env}
       EVOLUTION_WEBHOOK_BASE_URL: http://backend:8000
+      PUBLIC_API_URL: ${PUBLIC_URL}/api
+      PUBLIC_APP_URL: ${PUBLIC_URL}
     depends_on:
       postgres:
         condition: service_healthy

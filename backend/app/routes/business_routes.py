@@ -199,7 +199,9 @@ async def get_credits(
     return build_success_response(
         message="Credits retrieved.",
         data=CreditsPage(
-            balance=tenant.business.credits_balance,
+            balance=tenant.business.total_credits,
+            plan_credits=tenant.business.total_credits - tenant.business.credits_balance,
+            extra_credits=tenant.business.credits_balance,
             items=[CreditTransactionRead.model_validate(t) for t in items],
             total=total,
             limit=limit,

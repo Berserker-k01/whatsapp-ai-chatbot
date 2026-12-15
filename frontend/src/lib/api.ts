@@ -377,7 +377,15 @@ export type Business = {
   timezone: string;
   status: "active" | "suspended";
   plan: string;
+  /** Extra credits (never expire). Usable now: total_credits (plan credits of the period + extra). */
   credits_balance: number;
+  plan_id: string | null;
+  plan_credits: number;
+  total_credits: number;
+  subscription_status: "none" | "active" | "expired";
+  subscription_started_at: string | null;
+  subscription_ends_at: string | null;
+  ai_paused: boolean;
   whatsapp_phone_number_id: string | null;
   whatsapp_business_account_id: string | null;
   whatsapp_access_token_set?: boolean;
@@ -419,10 +427,58 @@ export type CreditTransaction = {
   id: string;
   amount: number;
   balance_after: number;
-  reason: "signup_bonus" | "top_up" | "adjustment" | "ai_reply" | "assistant_query" | "campaign_message";
+  reason: "signup_bonus" | "top_up" | "adjustment" | "ai_reply" | "assistant_query" | "campaign_message" | "purchase" | "subscription" | "plan_expired";
   note: string | null;
   created_at: string;
 };
+
+export type CreditPack = { id: string; credits: number; amount: number; currency: "XOF" };
+export type Plan = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number;
+  credits: number;
+  period_days: number;
+  is_active: boolean;
+  sort_order: number;
+};
+export type Subscription = {
+  status: "none" | "active" | "expired";
+  plan_id: string | null;
+  plan_name: string | null;
+  plan_credits: number;
+  plan_quota: number | null;
+  extra_credits: number;
+  total_credits: number;
+  started_at: string | null;
+  ends_at: string | null;
+  days_left: number | null;
+  renew_soon: boolean;
+  ai_paused: boolean;
+};
+export type BillingConfig = { enabled: boolean; env: "test" | "live"; plans: Plan[]; packs: CreditPack[]; subscription: Subscription };
+export type PurchaseStatus = "pending" | "completed" | "failed" | "cancelled";
+export type CreditPurchase = {
+  id: string;
+  token: string | null;
+  kind: "pack" | "subscription";
+  plan_id: string | null;
+  credits: number;
+  amount: number;
+  currency: string;
+  env: string;
+  status: PurchaseStatus;
+  method: string | null;
+  paid_amount: number | null;
+  fail_reason: string | null;
+  created_at: string;
+  completed_at: string | null;
+};
+export type PurchaseStarted = { purchase: CreditPurchase; token: string; payment_url: string };
+export type PurchaseState = { purchase: CreditPurchase; balance: number };
+export type AdminSubscription = { subscription: Subscription; business: Business; purchases: CreditPurchase[] };
+export type AdminPayment = CreditPurchase & { business_id: string; business_name: string };
 
 export type AdminBusinessRow = Business & {
   contacts: number;

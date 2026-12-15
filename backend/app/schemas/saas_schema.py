@@ -76,7 +76,10 @@ class CreditTransactionRead(BaseModel):
 
 
 class CreditsPage(BaseModel):
+    # Total usable now = plan_credits (current period) + extra_credits (never expire).
     balance: int
+    plan_credits: int = 0
+    extra_credits: int = 0
     items: List[CreditTransactionRead]
     total: int
     limit: int
