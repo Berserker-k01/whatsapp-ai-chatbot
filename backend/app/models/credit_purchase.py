@@ -1,5 +1,6 @@
 """
-Credits bought online. One row per checkout started with Tchin; the credits are granted once,
+Payments for credits. One row per checkout started with Tchin, or per payment the admin recorded
+(provider "manual": cash, transfer). For Tchin, the credits are granted once,
 when the payment is confirmed (signed webhook or status check), never from the browser alone.
 """
 

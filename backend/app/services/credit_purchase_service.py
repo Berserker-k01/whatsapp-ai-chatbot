@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, List, Mapping, Optional
 
-from sqlalchemy import select, update
+from sqlalchemy import or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config.settings import get_settings
@@ -134,6 +134,36 @@ class CreditPurchaseService:
         logger.info("Purchase %s started (%s): %s credits for %s XOF (%s).", purchase.id, kind, credits, amount, purchase.env)
         return purchase, str(data.get("payment_url") or f"https://tchin.tech/pay/{token}")
 
+    def add_manual(self, business: Business, plan: Plan, periods: int, amount: int, account_id: Optional[uuid.UUID]) -> CreditPurchase:
+        """Adds a payment received outside Tchin (cash, transfer) to the session; the caller commits."""
+        purchase = CreditPurchase(
+            business_id=business.id,
+            account_id=account_id,
+            provider="manual",
+            kind="subscription",
+            plan_id=plan.id,
+            credits=plan.credits * periods,
+            amount=amount,
+            paid_amount=amount,
+            fee=0,
+            net=amount,
+            env="live",
+            status="completed",
+            method="manual",
+            completed_at=datetime.now(timezone.utc),
+        )
+        self.session.add(purchase)
+        return purchase
+
+    async def void_manual(self, purchase_id: uuid.UUID) -> None:
+        purchase = await self.session.get(CreditPurchase, purchase_id)
+        if purchase is None:
+            raise NotFoundException(message="Payment not found.")
+        if purchase.provider != "manual":
+            raise BadRequestException(message="Only payments recorded by the admin can be voided.")
+        purchase.status = "cancelled"
+        await self.session.commit()
+
     async def get(self, business_id: uuid.UUID, purchase_id: uuid.UUID) -> CreditPurchase:
         purchase = await self.session.get(CreditPurchase, purchase_id)
         if purchase is None or purchase.business_id != business_id:
@@ -143,7 +173,10 @@ class CreditPurchaseService:
     async def recent(self, business_id: uuid.UUID, limit: int = 20) -> List[CreditPurchase]:
         rows = await self.session.execute(
             select(CreditPurchase)
-            .where(CreditPurchase.business_id == business_id, CreditPurchase.token.is_not(None))
+            .where(
+                CreditPurchase.business_id == business_id,
+                or_(CreditPurchase.token.is_not(None), CreditPurchase.provider == "manual"),
+            )
             .order_by(CreditPurchase.created_at.desc())
             .limit(limit)
         )

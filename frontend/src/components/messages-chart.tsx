@@ -30,6 +30,8 @@ export function BarChart({
   valueLabel,
   formatValue,
   formatTick,
+  formatDate,
+  formatFullDate,
 }: {
   data: { date: string; value: number }[];
   title: string;
@@ -37,22 +39,28 @@ export function BarChart({
   valueLabel: string;
   formatValue: (v: number) => string;
   formatTick: (v: number) => string;
+  formatDate?: (iso: string) => string;
+  formatFullDate?: (iso: string) => string;
 }) {
   const { t, locale } = usePreferences();
   const [hover, setHover] = useState<number | null>(null);
   const [asTable, setAsTable] = useState(false);
 
   const dayLabel = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+    formatDate
+      ? formatDate(iso)
+      : new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
   const fullDate = (iso: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+    formatFullDate
+      ? formatFullDate(iso)
+      : new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 
   const max = Math.max(...data.map((d) => d.value), 0);
   // Round the axis up to an even, friendly number so the middle gridline is a whole value.
   const unit = Math.max(2, 2 * Math.pow(10, Math.floor(Math.log10(Math.max(max, 1))) - 1));
   const top = Math.max(4, Math.ceil(max / unit) * unit);
   const ticks = [0, top / 2, top];
-  const step = Math.ceil(data.length / 10); // at most ~10 day labels
+  const step = data.length <= 12 ? 1 : Math.ceil(data.length / 10);
 
   return (
     <section className="rounded-2xl border border-border bg-surface p-5">

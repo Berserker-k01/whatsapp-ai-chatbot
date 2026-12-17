@@ -78,6 +78,7 @@ class PurchaseRead(BaseModel):
     id: uuid.UUID
     token: Optional[str] = None
     kind: str = "pack"
+    provider: str = "tchin"
     plan_id: Optional[uuid.UUID] = None
     credits: int
     amount: int

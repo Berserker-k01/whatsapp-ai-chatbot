@@ -60,15 +60,31 @@ export default function AdminPlansPage() {
     }
   };
 
+  const voidPayment = async (p: AdminPayment) => {
+    if (!window.confirm(format(t.admin.confirmVoid, { amount: formatMoney(p.amount, p.currency, locale), name: p.business_name }))) return;
+    setError(null);
+    try {
+      await api(`/admin/payments/${p.id}/void`, { method: "POST" });
+      load();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : t.common.error);
+    }
+  };
+
   const tone = { completed: "good", pending: "warning", failed: "critical", cancelled: "neutral" } as const;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       <PageHeader title={t.sub.adminTitle} subtitle={t.sub.adminDesc}>
-        <Button onClick={() => setEditing("new")}>
-          <Plus className="size-4" aria-hidden />
-          {t.sub.newPlan}
-        </Button>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/admin/revenue" className="text-sm font-medium text-brand-strong hover:underline">
+            {t.admin.revenueTitle}
+          </Link>
+          <Button onClick={() => setEditing("new")}>
+            <Plus className="size-4" aria-hidden />
+            {t.sub.newPlan}
+          </Button>
+        </div>
       </PageHeader>
 
       {error && <Notice tone="error">{error}</Notice>}
@@ -136,9 +152,14 @@ export default function AdminPlansPage() {
                     </span>
                   )}
                 </td>
-                <td className={`${td} text-muted`}>{methodName(p.method)}</td>
+                <td className={`${td} text-muted`}>{p.provider === "manual" ? t.admin.manualMethod : methodName(p.method)}</td>
                 <td className={td}>
                   <Badge tone={tone[p.status]}>{t.billing.statuses[p.status]}</Badge>
+                  {p.provider === "manual" && p.status === "completed" && (
+                    <Button size="sm" variant="ghost" className="ml-2" onClick={() => void voidPayment(p)}>
+                      {t.admin.voidPayment}
+                    </Button>
+                  )}
                 </td>
               </tr>
             ))}

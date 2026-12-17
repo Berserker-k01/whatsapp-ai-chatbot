@@ -415,7 +415,7 @@ function Purchases({ items, plans, onCheck }: { items: CreditPurchase[]; plans: 
               <span className="block text-xs text-muted">{format(t.billing.credits, { count: number(p.credits) })}</span>
             </td>
             <td className={`${td} tabular-nums`}>{formatMoney(p.amount, p.currency, locale)}</td>
-            <td className={`${td} text-muted`}>{methodName(p.method)}</td>
+            <td className={`${td} text-muted`}>{p.provider === "manual" ? t.admin.manualMethod : methodName(p.method)}</td>
             <td className={td}>
               <span className="inline-flex items-center gap-2">
                 <Badge tone={tone[p.status]}>{t.billing.statuses[p.status]}</Badge>

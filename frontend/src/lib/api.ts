@@ -463,6 +463,8 @@ export type CreditPurchase = {
   id: string;
   token: string | null;
   kind: "pack" | "subscription";
+  /** "manual": recorded by the admin (cash, transfer). */
+  provider: string;
   plan_id: string | null;
   credits: number;
   amount: number;
@@ -479,6 +481,85 @@ export type PurchaseStarted = { purchase: CreditPurchase; token: string; payment
 export type PurchaseState = { purchase: CreditPurchase; balance: number };
 export type AdminSubscription = { subscription: Subscription; business: Business; purchases: CreditPurchase[] };
 export type AdminPayment = CreditPurchase & { business_id: string; business_name: string };
+export type RevenueCustomer = {
+  business_id: string;
+  business_name: string;
+  owner_name: string | null;
+  owner_email: string | null;
+  country: string | null;
+  business_status: string;
+  joined_at: string | null;
+  subscription_status: "none" | "active" | "expired";
+  plan_id: string | null;
+  plan_name: string | null;
+  started_at: string | null;
+  ends_at: string | null;
+  days_left: number | null;
+  renew_soon: boolean;
+  monthly_equivalent: number;
+  source: "paying" | "former" | "complimentary" | "test" | "none";
+  paid_all: number;
+  paid_year: number;
+  paid_month: number;
+  paid_subscriptions: number;
+  paid_packs: number;
+  net: number;
+  purchase_count: number;
+  test_paid: number;
+  last_paid_at: string | null;
+  last_method: string | null;
+  credits_left: number;
+  ai_replies_30d: number;
+};
+/** Money collected in one month or one year; `date` is its first day. */
+export type RevenuePeriod = {
+  date: string;
+  amount: number;
+  subscriptions: number;
+  packs: number;
+  net: number;
+  count: number;
+  new_customers: number;
+  renewals: number;
+};
+export type RevenueSnapshot = {
+  currency: string;
+  month: string;
+  year: number;
+  collected_month: number;
+  collected_prev_month: number;
+  collected_year: number;
+  collected_all: number;
+  collected_subscriptions: number;
+  collected_packs: number;
+  collected_manual: number;
+  fees_all: number;
+  fees_unknown: number;
+  net_all: number;
+  test_collected: number;
+  mrr: number;
+  arr: number;
+  arpu: number;
+  average_collected: number;
+  total_customers: number;
+  ever_paid_customers: number;
+  paying_customers: number;
+  conversion_pct: number;
+  new_customers_month: number;
+  lost_customers_month: number;
+  churn_pct: number;
+  active_subscriptions: number;
+  active_complimentary: number;
+  expired_subscriptions: number;
+  never_subscribed: number;
+  expiring_soon: number;
+  due_30d: number;
+  unfinished_payments_30d: number;
+  months: RevenuePeriod[];
+  years: RevenuePeriod[];
+  by_plan: { plan_id: string | null; name: string; price: number; period_days: number; active: number; paying: number; mrr: number; collected: number }[];
+  customers: RevenueCustomer[];
+};
 
 export type AdminBusinessRow = Business & {
   contacts: number;

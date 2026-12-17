@@ -134,6 +134,7 @@ function AssignDialog({ businessId, currentPlan, onClose, onDone }: { businessId
   const [planId, setPlanId] = useState(currentPlan ?? "");
   const [periods, setPeriods] = useState("1");
   const [note, setNote] = useState("");
+  const [amount, setAmount] = useState("0");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -155,7 +156,7 @@ function AssignDialog({ businessId, currentPlan, onClose, onDone }: { businessId
       onDone(
         await api<AdminSubscription>(`/admin/businesses/${businessId}/subscription`, {
           method: "POST",
-          body: JSON.stringify({ plan_id: planId, periods: Number(periods), note: note.trim() || null }),
+          body: JSON.stringify({ plan_id: planId, periods: Number(periods), note: note.trim() || null, amount_received: Number(amount || 0) }),
         }),
       );
     } catch (err) {
@@ -183,6 +184,9 @@ function AssignDialog({ businessId, currentPlan, onClose, onDone }: { businessId
           )}
         </Field>
         <Field label={t.sub.periods}>{(id) => <Input id={id} type="number" required min={1} max={24} step={1} value={periods} onChange={(e) => setPeriods(e.target.value)} />}</Field>
+        <Field label={t.admin.amountReceived} hint={t.admin.amountReceivedHint}>
+          {(id) => <Input id={id} type="number" min={0} max={100000000} step={1} value={amount} onChange={(e) => setAmount(e.target.value)} />}
+        </Field>
         <Field label={t.sub.note}>{(id) => <Input id={id} maxLength={200} placeholder={t.sub.notePlaceholder} value={note} onChange={(e) => setNote(e.target.value)} />}</Field>
         <DialogButtons onClose={onClose} busy={busy || !planId} label={t.sub.assign} />
       </form>

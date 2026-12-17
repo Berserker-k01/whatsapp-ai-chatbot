@@ -71,15 +71,16 @@ sudo bash install.sh --domain wasell.example.com --email you@example.com --gemin
 
 ## Subscriptions and credits
 
-- **Plans.** You create them as super admin, under **Subscriptions** (`/admin/plans`). Each plan has a price in F CFA, a number of credits and a period, usually 30 days. A price of 0 means the plan is not sold online and you assign it yourself.
+- **Plans.** The first deployment creates three 30-day plans: Starter (5,000 F CFA, 1,500 credits), Pro (12,500 F CFA, 5,000 credits) and Business (30,000 F CFA, 15,000 credits). Check their prices before you open: you can edit, hide or delete them, or add others, as super admin under **Subscriptions** (`/admin/plans`). Later deployments never change them. Each plan has a price in F CFA, a number of credits and a period, usually 30 days. A price of 0 means the plan is not sold online and you assign it yourself.
 - **Period credits.** A subscription gives the plan's credits for one period. Credits left at the end of the period expire. Nothing is debited automatically: the business renews by paying again, and a renewal during the period is added after the current end.
 - **Extra credits.** During an active subscription, a business can buy extra credit packs. These credits never expire. Plan credits are used first.
 - **When a period ends.** If the business does not renew, its AI assistant pauses: no AI replies on WhatsApp, no assistant, no campaigns. Its dashboard stays available.
 - **New businesses.** They start with 100 welcome credits and no subscription.
 - **From a business's page, you can:**
-  - assign a plan without online payment (cash, gift, trial);
+  - assign a plan without online payment (cash, gift, trial), and record the amount received if there is one;
   - extend the period;
   - end the subscription.
+- **Revenue** (`/admin/revenue`). Money collected by month and year, MRR and ARR, clients who pay, must renew or left, and a CSV export. Only live payments count: Tchin, plus the amounts you record yourself. Test payments and plans assigned without an amount are left out.
 
 ## Selling credits (Tchin)
 
